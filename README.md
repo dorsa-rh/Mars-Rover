@@ -10,7 +10,15 @@ This Toy Robot Simulator is a Python-based application that simulates the moveme
 
 The origin (0,0) is located at the south-west corner of the board, with both X and Y coordinates ranging from 0 to 4.
 
-The following illustration demonstrates the coordinate system and the possible orientations of the robot.
+The following illustrations demonstrate the coordinate system and the possible orientations of the robot.
+
+
+<p align="center">
+  <img src="images/tabletop.png" width="450">
+  <br>
+  <em>Figure 1 — Tabletop and robot representation.</em>
+</p>
+
 ```text
         0     1     2     3     4
      +-----+-----+-----+-----+-----+
@@ -111,11 +119,7 @@ By using a common validation function, the boundary constraint is consistently e
 
 The `PLACE` command is evaluated before all other commands, as it must be available regardless of whether the robot has already been placed.
 
-The application extracts the coordinates and facing direction from the command and validates them before updating the current state.
-
-If the placement is invalid, the command is ignored and the previous state remains unchanged.
-
-This also allows the operator to reposition the robot at any stage of the simulation using another valid `PLACE` command.
+The application extracts the coordinates and facing direction from the command and validates them before updating the current state. If the placement is invalid, the command is ignored and the previous state remains unchanged.
 
 ### 5. Movement Logic
 
@@ -128,13 +132,7 @@ The displacement of the robot depends on its current facing direction.
 | SOUTH | 0 | -1 |
 | WEST | -1 | 0 |
 
-When a `MOVE` command is received, a proposed new position is calculated without immediately modifying the current state.
-
-The proposed position is then passed to the position validation function.
-
-If the new position is valid, the current state is updated. Otherwise, the original state is retained.
-
-This ensures that the robot never occupies an invalid position, even temporarily.
+When a `MOVE` command is received, a proposed new position is calculated without immediately modifying the current state. The proposed position is then passed to the position validation function. If the new position is valid, the current state is updated. Otherwise, the original state is retained.
 
 ### 6. Rotation Logic
 
@@ -153,9 +151,7 @@ Rather than storing the facing direction as a string within the robot's state, i
 | 2 | SOUTH |
 | 3 | WEST |
 
-A clockwise rotation increases the index by one, while a counterclockwise rotation decreases it by one.
-
-Modulo arithmetic is used to ensure that the index remains within the range of 0 to 3.
+A clockwise rotation increases the index by one, while a counterclockwise rotation decreases it by one, indicating a right or left rotation. Additionally, modulo is used to ensure that the index remains within the range of 0 to 3.
 
 ```python
 # LEFT — Counterclockwise rotation
@@ -164,8 +160,6 @@ f_new = (f - 1) % 4
 # RIGHT — Clockwise rotation
 f_new = (f + 1) % 4
 ```
-
-Neither rotation modifies the X or Y coordinates of the robot.
 
 ### 7. Reporting
 
@@ -182,30 +176,117 @@ For example:
 ```text
 3,3,NORTH
 ```
+### 8. Algorithm Pseudocode
 
-Unlike the other valid commands, `REPORT` does not modify the state of the robot.
+The following pseudocode summarises the overall execution flow of the simulator, combining the state representation, command processing and validation mechanisms described above.
 
+```text
+INITIALISE current_state = None
+INITIALISE directions = [NORTH, EAST, SOUTH, WEST]
 
+DISPLAY empty board
+
+FOR each incoming command:
+
+    Remove surrounding whitespace
+    Convert command to uppercase
+
+    IF command is PLACE:
+
+        Extract X, Y and F
+
+        IF arguments are malformed:
+            CONTINUE to next command
+
+        IF position is valid:
+            Update current_state
+
+    ELSE IF current_state is None:
+        CONTINUE to next command
+
+    ELSE IF command is MOVE:
+
+        Calculate proposed position based on facing direction
+
+        IF proposed position is valid:
+            Update current_state
+
+    ELSE IF command is LEFT:
+
+        Update F = (F - 1) MOD 4
+
+    ELSE IF command is RIGHT:
+
+        Update F = (F + 1) MOD 4
+
+    ELSE IF command is REPORT:
+
+        Display X, Y and facing direction
+
+    ELSE:
+
+        CONTINUE to next command
+
+    DISPLAY board using current_state
+
+END FOR
+```
+
+The fundamental principle of this algorithm is to validate a proposed state before updating the current state, ensuring that the robot always remains within the boundaries of the tabletop.
+
+## Additional Features and Robustness
+
+Beyond the original problem specification, several features have been incorporated to improve the usability and robustness of the application.
+
+### Input Handling
+
+- **Input normalisation:** Commands and facing directions are case-insensitive, and surrounding whitespace is removed.
+- **Exception handling:** Malformed placement commands, non-integer coordinates and unsupported facing directions are handled without terminating the application.
+- **Command validation:** Unrecognised commands are silently ignored, allowing the simulation to continue without affecting the current state.
+
+### Board Visualisation
+
+A terminal-based visualisation has been implemented to provide a graphical representation of the robot's state on the tabletop without requiring external libraries.
+
+The robot's body is represented by square brackets, with an arrow indicating its current facing direction.
+
+| Direction | Representation |
+|---|:---:|
+| NORTH | [↑] |
+| EAST | [→] |
+| SOUTH | [↓] |
+| WEST | [←] |
+
+The board is generated directly from `current_state` rather than being stored as a separate matrix. This avoids maintaining redundant variables and keeps the visualisation independent of the simulation logic.
+
+#### Customising the Visualisation
+
+The frequency of board visualisation can be modified without changing the underlying simulation logic:
+
+- **Continuous visualisation (default):** The board is displayed at initialisation and after each command that reaches the end of the simulation loop.
+- **REPORT-only visualisation:** Move the `print_board(current_state)` function call inside the `REPORT` condition and remove the initial call.
+- **No visualisation:** Remove or comment out both `print_board(current_state)` function calls.
+
+This flexibility allows the application to operate either as a visual simulator or as a purely command-driven application that produces only the requested `REPORT` outputs.
 ## Testing and Validation
 
-The first three test cases are taken directly from the original problem specification and demonstrate the basic functionality of the simulator.
+Six test cases are used to evaluate the functionality of the simulator. The first three are taken from the original problem specification, while the remaining three are designed to examine boundary constraints, invalid initial placement and recovery after rejected movements.
 
-Additional test cases have been designed to verify the application's behaviour under boundary conditions, invalid inputs and different command sequences.
-
-| Test | Description | Purpose |
+| Test | Expected output | Purpose |
 |---|---|---|
-| 1–3 | Provided examples | Verify basic movement, rotation and combined command execution. |
-| 4 | Commands before placement | Ensure that commands are ignored until a valid initial placement. |
-| 5 | Invalid initial placement | Ensure that an out-of-bounds placement does not initialise the simulation. |
-| 6 | Boundary protection | Verify that the robot cannot fall off any of the four sides of the board. |
-| 7 | Recovery after invalid movement | Ensure that valid commands can still be executed after rejected movements. |
-| 8 | Valid repositioning | Verify that subsequent `PLACE` commands can update the robot's position and orientation. |
-| 9 | Invalid repositioning | Ensure that an invalid placement does not overwrite an existing valid state. |
-| 10 | Rotation and index wrapping | Verify that clockwise and counterclockwise rotations correctly wrap around the direction list without changing the robot's position. |
-| 11 | Malformed commands | Ensure that invalid coordinates, directions and unrecognised commands do not interrupt the simulation. |
-| 12 | Case-insensitive input | Verify that commands and directions are accepted regardless of capitalisation. |
-| 13 | Repeated reporting | Ensure that the `REPORT` command does not modify the robot's state. |
+| 1 | `0,1,NORTH` | Provided example — basic movement. |
+| 2 | `0,0,WEST` | Provided example — basic rotation. |
+| 3 | `3,3,NORTH` | Provided example — combined movement and rotation. |
+| 4 | `1,1,NORTH` | Verifies that an invalid initial placement and subsequent commands are ignored until a valid placement is received. |
+| 5 | `4,4,NORTH` | Examines boundary protection along the eastern and northern edges of the board. |
+| 6 | `0,1,NORTH` | Examines boundary protection along the southern and western edges, while verifying that valid movements remain possible after rejected commands. |
 
-These tests collectively cover normal operation, boundary value analysis, invalid input handling and state preservation.
+### Automated Testing
 
-Each test is performed independently, starting with an unplaced robot and with board visualisation disabled to simplify comparison between the actual and expected outputs.
+The test sequences are stored in `commands.txt`, with each test separated by a blank line.
+
+The testing script executes each sequence in an independent instance of the simulator, ensuring that every test starts with an unplaced robot.
+
+The script extracts the `REPORT` outputs from the application's standard output, disregarding the board visualisation, and compares them against the predefined expected results.
+
+A summary of the passed and failed tests is displayed upon completion.
