@@ -1,0 +1,38 @@
+Place 0,0,north
+move
+report
+
+place 0,0,north
+left
+report
+
+PLace 1,2,EAST
+Move
+move
+left
+move
+report
+
+PLACE 5,5,NORTH
+MOVE
+REPORT
+PLACE 1,1,EAST
+LEFT
+REPORT
+
+PLACE 2,4,EAST
+MOVE
+MOVE
+MOVE
+LEFT
+MOVE
+MOVE
+REPORT
+
+PLACE 0,0,SOUTH
+MOVE
+RIGHT
+MOVE
+RIGHT
+MOVE
+REPORT
