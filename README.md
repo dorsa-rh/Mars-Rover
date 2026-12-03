@@ -14,7 +14,7 @@ The following illustrations demonstrate the coordinate system and the possible o
 
 
 <p align="center">
-  <img src="images/tabletop.png" width="450">
+  <img src="images/tabletop.jpeg" width="450">
   <br>
   <em>Figure 1 — Tabletop and robot representation.</em>
 </p>
