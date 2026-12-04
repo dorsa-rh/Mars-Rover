@@ -35,7 +35,7 @@ The following illustrations demonstrate the coordinate system and the possible o
 ```
 ## Available Commands
 
-There are four categories of commands, consisting of five individual commands that the operator can use to interact with the robot.
+The operator can interact with the robot using the following five commands.
 
 | Command | Description |
 |---|---|
@@ -286,6 +286,26 @@ Six test cases are used to evaluate the functionality of the simulator. The firs
 The test sequences are stored in `commands.txt`, with each test separated by a blank line.
 
 The testing script executes each sequence in an independent instance of the simulator, ensuring that every test starts with an unplaced robot.
+
+## Running the Application
+
+The application uses Python's standard library and does not require any external dependencies.
+
+To start the simulator, run:
+
+```bash
+python -X utf8 MarsRover.py
+```
+
+Commands can then be entered sequentially through the terminal.
+
+To execute the six predefined test cases, run:
+
+```bash
+python test_robot.py
+```
+
+The testing script automatically compares the reported robot states against the expected outputs and displays a summary of the results.
 
 The script extracts the `REPORT` outputs from the application's standard output, disregarding the board visualisation, and compares them against the predefined expected results.
 
